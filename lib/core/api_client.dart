@@ -19,20 +19,18 @@ class ApiClient {
 
     dio.interceptors.add(InterceptorsWrapper(
       onError: (DioException e, ErrorInterceptorHandler handler) {
-        if (e.response != null && e.response?.data is Map) {
-          final data = e.response?.data as Map;
-          if (data.containsKey('detail')) {
-            final detailMsg = data['detail'].toString();
-            return handler.reject(
-              DioException(
-                requestOptions: e.requestOptions,
-                response: e.response,
-                type: e.type,
-                error: detailMsg,
-                message: detailMsg,
-              ),
-            );
-          }
+        final responseData = e.response?.data;
+        if (responseData is Map && responseData.containsKey('detail')) {
+          final detailMsg = responseData['detail'].toString();
+          return handler.reject(
+            DioException(
+              requestOptions: e.requestOptions,
+              response: e.response,
+              type: e.type,
+              error: detailMsg,
+              message: detailMsg,
+            ),
+          );
         }
         return handler.next(e);
       },
